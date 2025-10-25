@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class MovementComponent : IMovementComponent
+public class PlayerMovementComponent : IMovementComponent
 {
     private float _defaultSpeed;
     private readonly float _currentSpeed;
@@ -8,7 +8,7 @@ public class MovementComponent : IMovementComponent
     private readonly CharacterController _controller;
     private readonly Transform _transform;
     
-    public MovementComponent(PlayerConfig config, PlayerData data)
+    public PlayerMovementComponent(CharacterConfig config, CharacterData data)
     {
         _currentSpeed = _defaultSpeed = config.speed;
         _controller = data.Controller;

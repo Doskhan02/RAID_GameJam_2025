@@ -13,3 +13,8 @@ MonoBehaviour:
   m_Name: PlayerConfig
   m_EditorClassIdentifier: 
   speed: 3
+  maxHealth: 25
+  damage: 1
+  timeBetweenDamageCounter: 1
+  interactionDistance: 2
+  interactionAngle: 45

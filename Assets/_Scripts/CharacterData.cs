@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class PlayerData : MonoBehaviour
+public class CharacterData : MonoBehaviour
 {
     [SerializeField] private Transform characterTransform;
     [SerializeField] private CharacterController controller;
@@ -9,5 +9,4 @@ public class PlayerData : MonoBehaviour
     public Transform CharacterTransform => characterTransform;
     public CharacterController Controller => controller;
     public Animator Animator => animator;
-    
 }
