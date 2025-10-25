@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f2d272b64c764340b2cff129c4eec67, type: 3}
+  m_Name: IngredientPotionBConfig
+  m_EditorClassIdentifier: 
+  name: 2
+  chopAmount: 0
+  resultingIngredient: {fileID: 4863648140914041290, guid: 56738ff0f45eb2e4f9a441e9da25ae97, type: 3}
+  mixableIngredients: 01000000
+  resultingIngredients:
+  - {fileID: 8786950435555316345, guid: 89e089c4ec4a1f74199dd261c865236c, type: 3}

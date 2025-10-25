@@ -16,5 +16,8 @@ MonoBehaviour:
   maxHealth: 25
   damage: 1
   timeBetweenDamageCounter: 1
-  interactionDistance: 2
+  interactionDistance: 1.5
   interactionAngle: 45
+  interactionBoxWidth: 1
+  interactionBoxHeight: 2
+  interactionBoxDepth: 1

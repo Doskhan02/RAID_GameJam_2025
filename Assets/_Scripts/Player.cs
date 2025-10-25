@@ -32,6 +32,13 @@ public class Player : Character
         }
     }
 
+    public Ingredient GetIngredient()
+    {
+        Ingredient result = _handHeldIngredient;
+        _handHeldIngredient = null;
+        return result;
+    }
+
     private void Start()
     {
         Initialize();
@@ -44,18 +51,13 @@ public class Player : Character
 
     private bool Interact()
     {
-        return _inputActions.Player.Interact.IsPressed();
+        return _inputActions.Player.Interact.WasPressedThisFrame();
     }
-
-    public bool IsCutting()
-    {
-        return _inputActions.Player.Jump.WasCompletedThisFrame();
-    }
+    
 
     public override void Update()
     {
         if (!_isInitialized) return;
-        if (_isOccupied) return;
         
         _moveDirection.x = MovementVector().x;
         _moveDirection.z = MovementVector().y;
@@ -77,17 +79,31 @@ public class Player : Character
         }
         
     }
-
+    
     private IInteractable CheckForInteractables()
     {
         // Получаем позицию игрока
         Vector3 playerPosition = transform.position;
-        // Получаем направление "вперед" от игрока (обычно это transform.forward)
+        // Получаем направление "вперед" от игрока
         Vector3 forwardDirection = transform.forward;
-        
-        Vector3 sphereCenter = playerPosition + forwardDirection * (CharacterConfig.interactionDistance * 0.7f);
 
-        Collider[] hitColliders = Physics.OverlapSphere(sphereCenter, CharacterConfig.interactionDistance * 0.3f);
+
+        // Центр бокса: находится на расстоянии interactionDistance впереди игрока
+        Vector3 boxCenter = playerPosition + forwardDirection * CharacterConfig.interactionDistance;
+
+        // Определение размеров бокса (half-extents)
+        Vector3 boxHalfExtents = new Vector3(
+            CharacterConfig.interactionBoxWidth * 0.5f,
+            CharacterConfig.interactionBoxHeight * 0.5f,
+            CharacterConfig.interactionBoxDepth * 0.5f
+        );
+
+        // Ориентация бокса (совпадает с ориентацией трансформа игрока)
+        Quaternion boxOrientation = transform.rotation;
+
+        // Используем Physics.OverlapBox для получения коллайдеров в боксе
+        Collider[] hitColliders = Physics.OverlapBox(boxCenter, boxHalfExtents, boxOrientation);
+
         IInteractable closestInteractable = null;
         float closestDistance = Mathf.Infinity;
 
@@ -97,46 +113,35 @@ public class Player : Character
             IInteractable interactable = col.GetComponent<IInteractable>();
             if (interactable == null) continue;
 
-            // Проверяем угол: находится ли объект в "передней" зоне
-            Vector3 directionToCollider = (col.bounds.center - playerPosition).normalized; // Используем центр bounds для более точного направления
-            float angle = Vector3.Angle(forwardDirection, directionToCollider);
+            // Вычисляем расстояние от игрока до центра коллайдера
+            float distance = Vector3.Distance(playerPosition, col.bounds.center);
 
-            if (angle <= CharacterConfig.interactionAngle * 0.5f) // Угол от центра вперед, поэтому делим угол пополам
+            if (distance < closestDistance)
             {
-                float distance = Vector3.Distance(playerPosition, col.bounds.center);
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestInteractable = interactable;
-                }
+                closestDistance = distance;
+                closestInteractable = interactable;
             }
         }
-
-        // Рисуем гизмо зоны проверки (только в редакторе, когда объект выбран)
-        #if UNITY_EDITOR
-        // Рисуем конус угла обзора (упрощенно, как сектор)
-        // Это не стандартный гизмо, но можно нарисовать лучи по краям угла
-        Vector3 leftDirection = Quaternion.Euler(0, -CharacterConfig.interactionAngle * 0.5f, 0) * forwardDirection;
-        Vector3 rightDirection = Quaternion.Euler(0, CharacterConfig.interactionAngle * 0.5f, 0) * forwardDirection;
-        Debug.DrawRay(playerPosition, leftDirection * CharacterConfig.interactionDistance, Color.yellow);
-        Debug.DrawRay(playerPosition, rightDirection * CharacterConfig.interactionDistance, Color.yellow);
-        // Рисуем сферу для приблизительной визуализации зоны
-        //UnityEditor.Handles.color = new Color(0, 1, 1, 0.1f); // Прозрачный бирюзовый
-        //UnityEditor.Handles.DrawSolidArc(playerPosition, Vector3.up, leftDirection, CharacterConfig.interactionAngle, CharacterConfig.interactionDistance * 0.7f);
-        #endif
-
-        // Если нужен визуальный гизмо сферы
-        Debug.DrawRay(playerPosition, forwardDirection * CharacterConfig.interactionDistance, closestInteractable != null ? Color.green : Color.red);
-
-        // Пример: визуализация центра сферы (где ищем)
-        Debug.DrawRay(sphereCenter, Vector3.up * 0.1f, Color.cyan); // Маленький луч вверх от центра сферы
 
         // Возвращаем ближайший объект или null
         if (closestInteractable != null)
         {
-            Debug.Log($"Found closest interactable: {closestInteractable.GetType().Name} at distance {closestDistance}");
+            Debug.Log($"Found closest interactable via BoxOverlap: {closestInteractable.GetType().Name} at distance {closestDistance}");
         }
-        return closestInteractable; // Раскомментируйте, если хотите возвращать
+
+        return closestInteractable;
+    }
+
+
+    private void OnDrawGizmosSelected() 
+    {
+        Vector3 center = transform.position + transform.forward * (CharacterConfig.interactionDistance - CharacterConfig.interactionBoxDepth * 0.5f);
+        Vector3 size = new Vector3(CharacterConfig.interactionBoxWidth, CharacterConfig.interactionBoxHeight, CharacterConfig.interactionBoxDepth);
+        Matrix4x4 oldGizmosMatrix = Gizmos.matrix;
+        Gizmos.matrix = Matrix4x4.TRS(center, transform.rotation, Vector3.one);
+        //Gizmos.color = closestInteractable != null ? new Color(0, 1, 0, 0.5f) : new Color(1, 0, 0, 0.5f); // Прозрачный цвет
+        Gizmos.DrawCube(Vector3.zero, size);
+        Gizmos.matrix = oldGizmosMatrix;
     }
 
 }

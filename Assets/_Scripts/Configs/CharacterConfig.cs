@@ -9,4 +9,7 @@ public class CharacterConfig : ScriptableObject
     public float timeBetweenDamageCounter;
     public float interactionDistance;
     public float interactionAngle;
+    public float interactionBoxWidth;
+    public float interactionBoxHeight;
+    public float interactionBoxDepth;
 }

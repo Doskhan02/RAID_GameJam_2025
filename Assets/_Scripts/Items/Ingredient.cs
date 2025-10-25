@@ -22,6 +22,10 @@ public class Ingredient : MonoBehaviour
                 break;
             case IngredientType.Mixable:
                 break;
+            case IngredientType.PotionBase:
+                break;
+            case IngredientType.Potion:
+                break;
         }
     }
 }
@@ -32,5 +36,7 @@ public enum IngredientType
     Choppable,
     Cookable,
     Groundable,
-    Mixable
+    Mixable,
+    PotionBase,
+    Potion,
 }

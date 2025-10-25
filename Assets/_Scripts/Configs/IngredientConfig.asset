@@ -12,5 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f2d272b64c764340b2cff129c4eec67, type: 3}
   m_Name: IngredientConfig
   m_EditorClassIdentifier: 
-  chopTime: 0
-  resultingIngredient: {fileID: 0}
+  name: 0
+  chopAmount: 3
+  resultingIngredient: {fileID: 4863648140914041290, guid: 56738ff0f45eb2e4f9a441e9da25ae97, type: 3}
+  mixableIngredients: 00000000
+  resultingIngredients:
+  - {fileID: 0}
+  defaultGroundPerClick: 0.05
