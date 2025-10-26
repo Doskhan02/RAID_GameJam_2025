@@ -7,5 +7,14 @@ public interface ILifeComponent
     float MaxHealth { get; }
     float Health { get; }
 
-    public void SetDamage(float damage);
+    public void SetDamage(float damage, DamageType projectileType);
+}
+
+public enum DamageType
+{
+    Pure,
+    Physical,
+    Fire,
+    Water,
+    Ice
 }

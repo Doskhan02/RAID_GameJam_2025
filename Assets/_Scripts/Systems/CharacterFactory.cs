@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -15,6 +16,11 @@ public class CharacterFactory : MonoBehaviour
 
 
     public Character Player
+    {
+        get; private set;
+    }
+
+    public Character Boss
     {
         get; private set;
     }
@@ -67,6 +73,7 @@ public class CharacterFactory : MonoBehaviour
                 break;
             case CharacterType.AllyCharacter:
                 character = Instantiate(allyCharacterPrefab, null);
+                Boss  = character;
                 break;
 
             default:
@@ -75,5 +82,10 @@ public class CharacterFactory : MonoBehaviour
         }
         return character;
 
+    }
+
+    private void OnDestroy()
+    {
+        activeCharacters.Clear();
     }
 }

@@ -16,13 +16,13 @@ public abstract class Character : MonoBehaviour
     public CharacterType CharacterType => characterType;
     public CharacterData CharacterData => characterData;
     public CharacterConfig CharacterConfig => characterConfig;
-    public IMovementComponent MovementComponent;
+    protected IMovementComponent MovementComponent;
     public ILifeComponent LifeComponent;
 
     public virtual void Initialize()
     {
         MovementComponent = new PlayerMovementComponent(characterConfig, characterData);
-        LifeComponent = new LifeComponent();
+        LifeComponent = new LifeComponent(CharacterConfig.maxHealth, this);
     }
     public abstract void Update();
 }

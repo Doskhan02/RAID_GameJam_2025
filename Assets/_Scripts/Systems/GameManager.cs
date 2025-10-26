@@ -7,7 +7,9 @@ public class GameManager : Singleton<GameManager>
 {
     [SerializeField] private GameData gameData;
     [SerializeField] private CharacterFactory characterFactory;
+    [SerializeField] private CharacterSpawner spawner;
     //[SerializeField] private WindowService windowService;
+    [SerializeField] private CameraService cameraService;
 
     private ScoreSystem scoreSystem;
 
@@ -15,8 +17,7 @@ public class GameManager : Singleton<GameManager>
     private float timeBetweenEnemySpawn;
 
     private bool isGameActive;
-
-    public static GameManager Instance { get; private set; }
+    public bool IsGameActive => isGameActive;
 
     public CharacterFactory CharacterFactory => characterFactory;
     //public WindowService WindowService => windowService;
@@ -31,22 +32,28 @@ public class GameManager : Singleton<GameManager>
     {
         scoreSystem = new ScoreSystem();
         isGameActive = false;
+        Application.targetFrameRate = 60;
     }
 
-    public void StartGame()
+    public void StartGameCoroutine()
+    {
+        StartCoroutine(StartGame());
+    }
+
+    private IEnumerator StartGame()
     {
         if (isGameActive)
-            return;
+            yield break;
 
-        Character player = characterFactory.GetCharacter(CharacterType.Player);
-        player.transform.position = Vector3.zero;
-        player.gameObject.SetActive(true);
-        player.Initialize();
-
+        spawner.SpawnCharacter(CharacterType.Player);
+        spawner.SpawnCharacter(CharacterType.AllyCharacter);
+        yield return cameraService.ExecuteCutscene();
         gameSessionTime = 0;
         timeBetweenEnemySpawn = gameData.TimeBetweenEnemySpawn;
 
         scoreSystem.StartGame();
+        spawner.OnEnemyDeath += OnEnemyDeath;
+        spawner.OnBossDeath += OnBossDeath;
         isGameActive = true;
     }
 
@@ -61,64 +68,42 @@ public class GameManager : Singleton<GameManager>
                 
         if (timeBetweenEnemySpawn <= 0)
         {
-            SpawnEnemy();
+            spawner.SpawnCharacter(CharacterType.EnemyCharacter);
             timeBetweenEnemySpawn = gameData.TimeBetweenEnemySpawn;
         }
 
 
         if (gameSessionTime >= gameData.SessionTimeSeconds)
         {
-            GameVictory();
+            StartCoroutine(GameVictory());
         }
     }
-    private void SpawnEnemy()
+
+    private void OnEnemyDeath(Character enemy)
     {
-        Character enemy = characterFactory.GetCharacter(CharacterType.EnemyCharacter);
-        Vector3 playerPosition = characterFactory.Player.transform.position;
-        enemy.transform.position = new Vector3(playerPosition.x + GetOffset(), 0, playerPosition.z + GetOffset());
-        enemy.gameObject.SetActive(true);
-        enemy.Initialize();
-        enemy.LifeComponent = new LifeComponent(enemy.CharacterConfig.maxHealth);
-        enemy.LifeComponent.OnCharacterDeath += CharacterDeathHandler;
-
-        float GetOffset()
-        {
-            bool isPlus = Random.Range(0, 100) % 2 == 0;
-            float offset = Random.Range(gameData.MinSpawnOffset, gameData.MaxSpawnOffset);
-            return (isPlus) ? offset : (-1 * offset);
-        }
+        scoreSystem.AddScore(enemy.CharacterConfig.score);
     }
 
-    private void CharacterDeathHandler(Character deathCharacter)
+    private void OnBossDeath(Character boss)
     {
-        switch (deathCharacter.CharacterType)
-        {
-            case CharacterType.AllyCharacter:
-                GameOver();
-                break;
-
-            case CharacterType.EnemyCharacter:
-                //scoreSystem.AddScore(deathCharacter.CharacterData.ScoreCost);
-                break;
-        }
-
-        deathCharacter.gameObject.SetActive(false);
-        characterFactory.ReturnCharacter(deathCharacter);
-
-        deathCharacter.LifeComponent.OnCharacterDeath -= CharacterDeathHandler;
+        StartCoroutine(GameOver());
     }
 
-    private void GameVictory()
+    private IEnumerator GameVictory()
     {
         Debug.Log("You Won!");
         isGameActive = false;
+        spawner.OnEnemyDeath -= OnEnemyDeath;
+        yield return spawner.StartCoroutine(spawner.CleanUp());
         scoreSystem.EndGame();
     }
 
-    public void GameOver()
+    private IEnumerator GameOver()
     {
         Debug.Log("You Lost:(");
         isGameActive = false;
+        spawner.OnEnemyDeath -= OnEnemyDeath;
+        yield return spawner.StartCoroutine(spawner.CleanUp());
         scoreSystem.EndGame();
     }
 }

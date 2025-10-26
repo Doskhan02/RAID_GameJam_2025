@@ -27,20 +27,33 @@ public class LifeComponent : ILifeComponent
     public event Action<Character> OnCharacterDeath;
 
     
-    public LifeComponent(float maxHealth = 50f)
+    public LifeComponent(float maxHealth = 50f, Character character = null)
     {
         MaxHealth = maxHealth;
-    }
-
-    public void Initialize(Character selfCharacter)
-    {
-        this.selfCharacter = selfCharacter;
+        selfCharacter = character;
         Health = MaxHealth; 
     }
 
-    public void SetDamage(float damage)
+    public void SetDamage(float damage, DamageType projectileType)
     {
-        Health -= damage;
+        switch (projectileType)
+        {
+            case DamageType.Physical:
+                Health -= damage - damage * selfCharacter.CharacterConfig.physicalResistance;
+                break;
+            case DamageType.Fire:
+                Health -= damage - damage * selfCharacter.CharacterConfig.fireResistance;
+                break;
+            case DamageType.Water:
+                Health -= damage - damage * selfCharacter.CharacterConfig.waterResistance;
+                break;
+            case DamageType.Ice:
+                Health -= damage - damage * selfCharacter.CharacterConfig.iceResistance;
+                break;
+            case DamageType.Pure:
+                Health -= damage;
+                break;
+        }
         Debug.Log("Character " + selfCharacter.name + " took damage: " + damage + ". Current Health: " + Health);
     }
 

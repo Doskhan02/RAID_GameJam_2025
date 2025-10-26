@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -17,6 +18,7 @@ public class Player : Character
 
     public override void Initialize()
     {
+        base.Initialize();
         _movementComponent = new PlayerMovementComponent(characterConfig, characterData);
         _inputActions = new InputSystem_Actions();
         _inputActions.Enable();
@@ -133,15 +135,40 @@ public class Player : Character
     }
 
 
-    private void OnDrawGizmosSelected() 
+    private void OnDrawGizmosSelected()
     {
-        Vector3 center = transform.position + transform.forward * (CharacterConfig.interactionDistance - CharacterConfig.interactionBoxDepth * 0.5f);
-        Vector3 size = new Vector3(CharacterConfig.interactionBoxWidth, CharacterConfig.interactionBoxHeight, CharacterConfig.interactionBoxDepth);
-        Matrix4x4 oldGizmosMatrix = Gizmos.matrix;
+        // Safely get config — avoid accessing if null or in invalid state
+        var config = CharacterConfig;
+        if (config == null)
+            return;
+
+        // Optional: also check if values are valid (non-zero, etc.)
+        float dist = config.interactionDistance;
+        float depth = config.interactionBoxDepth;
+        float width = config.interactionBoxWidth;
+        float height = config.interactionBoxHeight;
+
+        // Skip if config is "empty" or uninitialized
+        if (width <= 0 || height <= 0 || depth <= 0)
+            return;
+
+        Vector3 center = transform.position + transform.forward * (dist - depth * 0.5f);
+        Vector3 size = new Vector3(width, height, depth);
+
+        Matrix4x4 oldMatrix = Gizmos.matrix;
         Gizmos.matrix = Matrix4x4.TRS(center, transform.rotation, Vector3.one);
-        //Gizmos.color = closestInteractable != null ? new Color(0, 1, 0, 0.5f) : new Color(1, 0, 0, 0.5f); // Прозрачный цвет
+        Gizmos.color = new Color(1, 0.5f, 0, 0.3f); // Optional: orange transparent
         Gizmos.DrawCube(Vector3.zero, size);
-        Gizmos.matrix = oldGizmosMatrix;
+        Gizmos.matrix = oldMatrix;
     }
 
+    private void OnDisable()
+    {
+        _inputActions.Disable();
+    }
+
+    private void OnDestroy()
+    {
+        _inputActions.Disable();
+    }
 }
