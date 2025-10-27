@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   speed: 2
   rotateSmooth: 0.05
-  maxHealth: 25
-  damage: 5
+  maxHealth: 50
+  damage: 4
   shootingDistance: 3
   timeBetweenDamageCounter: 1.5
   interactionDistance: 1.5

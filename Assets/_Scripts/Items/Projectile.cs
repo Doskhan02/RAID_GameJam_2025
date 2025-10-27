@@ -17,7 +17,8 @@ public class Projectile : MonoBehaviour
     private ProjectileConfiguration _selectedConfiguration;
     private Transform _target;
     private float _baseDamage;
-    
+
+
 
     public void Initialize(Transform target, ProjectileType projectileType, float baseDamage)
     {

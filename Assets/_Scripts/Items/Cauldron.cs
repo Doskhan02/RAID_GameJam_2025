@@ -6,14 +6,36 @@ using UnityEngine.UI;
 
 public class Cauldron : MonoBehaviour, IInteractable
 {
+    [SerializeField] private GameObject outlineObject;
     [SerializeField] private float mixTime;
     [SerializeField] private Ingredient fallbackMix;
     [SerializeField] private Image progressBar;
-    private List<Ingredient> _currentIngredientMix = new();
+    [SerializeField] private GameObject indicator;
+    private readonly List<Ingredient> _currentIngredientMix = new();
     private bool _isMixing = false;
     private Ingredient _resultingIngredient;
 
-    public event Action OnInteraction;
+    private void Start()
+    {
+        if(GameManager.Instance == null) return;
+        GameManager.Instance.OnGameStart += () => indicator.SetActive(true);
+        GameManager.Instance.OnGameEnd += OnGameEnd;
+        indicator.SetActive(false);
+    }
+
+    private void OnGameEnd()
+    {
+        indicator.SetActive(false);
+        outlineObject.SetActive(false);
+        _resultingIngredient = null;
+        _isMixing = false;
+        foreach (var ingredient in _currentIngredientMix)
+        {
+            Destroy(ingredient.gameObject);
+        }
+        _currentIngredientMix.Clear();
+    }
+
     public void Interact(Character interactor)
     {
         if (_isMixing) return;
@@ -34,6 +56,12 @@ public class Cauldron : MonoBehaviour, IInteractable
         }
     }
 
+    public void Highlight(bool shouldHighlight)
+    {
+        if (outlineObject != null)
+            outlineObject.SetActive(shouldHighlight);
+    }
+
     private void GetMixing(Player player)
     {
         if (_resultingIngredient == null)  return;
@@ -42,6 +70,7 @@ public class Cauldron : MonoBehaviour, IInteractable
         player.SetIngredientOwner(go);
         go.transform.localPosition = Vector3.zero;
         _resultingIngredient = null;
+        progressBar.fillAmount = 0f;
     }
 
     private void AddToMix(Ingredient ingredient)
@@ -99,12 +128,12 @@ public class Cauldron : MonoBehaviour, IInteractable
             timer += Time.deltaTime; // Увеличиваем прошедшее время
             float remainingTime = totalTime - timer; // Оставшееся время
 
-            progressBar.fillAmount = 1f - (timer / totalTime);
+            progressBar.fillAmount = timer / totalTime;
             yield return null;
         }
 
         // Убедимся, что прогресс-бар полностью заполнен в конце
-        progressBar.fillAmount = 0f;
+        progressBar.fillAmount = 1f;
         
         _isMixing = false;
     }

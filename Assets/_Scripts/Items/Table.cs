@@ -4,10 +4,21 @@ using UnityEngine;
 public class Table : MonoBehaviour, IInteractable
 {
     [SerializeField] private Transform ingredientTransform;
+    [SerializeField] private GameObject outlineObject;
     
     private Ingredient _currentIngredient;
     
-    public event Action OnInteraction;
+    private void Start()
+    {
+        GameManager.Instance.OnGameEnd += OnGameEnd;
+    }
+
+    private void OnGameEnd()
+    {
+        outlineObject.SetActive(false);
+        if(_currentIngredient != null) Destroy(_currentIngredient.gameObject);
+    }
+    
     public void Interact(Character interactor)
     {
         if (interactor is Player player)
@@ -39,6 +50,12 @@ public class Table : MonoBehaviour, IInteractable
                 GiveIngredient(player);
             }
         }
+    }
+
+    public void Highlight(bool shouldHighlight)
+    {
+        if (outlineObject != null)
+            outlineObject.SetActive(shouldHighlight);
     }
 
     private void SetIngredient(Ingredient ingredient)

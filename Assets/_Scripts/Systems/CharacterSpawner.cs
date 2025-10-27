@@ -25,9 +25,11 @@ public class CharacterSpawner : MonoBehaviour
         {
             case CharacterType.Player:
                 character.transform.position = playerSpawnPoint.position;
+                character.transform.rotation = playerSpawnPoint.rotation;
                 break;
             case CharacterType.AllyCharacter:
                 character.transform.position = bossSpawnPoint.position;
+                character.transform.rotation = bossSpawnPoint.rotation;
                 break;
             case CharacterType.EnemyCharacter:
                 // Проверяем, что оба Transform заданы, чтобы избежать ошибок
@@ -49,9 +51,31 @@ public class CharacterSpawner : MonoBehaviour
         character.Initialize();
         character.LifeComponent.OnCharacterDeath += CharacterDeathHandler;
     }
+
+    public void SpawnEnemyCharacter(int index)
+    {
+        Character character = characterFactory.GetEnemyCharacter(index);
+        if (enemySpawnPointMin != null && enemySpawnPointMax != null)
+        {
+            // Генерируем случайную позицию внутри квадрата/прямоугольника
+            float randomX = Random.Range(enemySpawnPointMin.position.x, enemySpawnPointMax.position.x);
+            float randomZ = Random.Range(enemySpawnPointMin.position.z, enemySpawnPointMax.position.z);
+            // Если вам нужно учитывать и ось Y, добавьте её так же
+            float randomY = enemySpawnPointMin.position.y;
+
+            character.transform.position = new Vector3(randomX, randomY, randomZ);
+        }
+        character.gameObject.SetActive(true);
+        character.Initialize();
+        character.LifeComponent.OnCharacterDeath += CharacterDeathHandler;
+    }
     
     private void CharacterDeathHandler(Character deathCharacter)
     {
+        deathCharacter.gameObject.SetActive(false);
+        characterFactory.ReturnCharacter(deathCharacter);
+        Debug.Log($"Returned: {deathCharacter.name}");
+        deathCharacter.LifeComponent.OnCharacterDeath -= CharacterDeathHandler;
         switch (deathCharacter.CharacterType)
         {
             case CharacterType.AllyCharacter:
@@ -62,11 +86,6 @@ public class CharacterSpawner : MonoBehaviour
                 OnEnemyDeath?.Invoke(deathCharacter);
                 break;
         }
-
-        deathCharacter.gameObject.SetActive(false);
-        characterFactory.ReturnCharacter(deathCharacter);
-        Debug.Log($"Returned: {deathCharacter.name}");
-        deathCharacter.LifeComponent.OnCharacterDeath -= CharacterDeathHandler;
     }
 
     public IEnumerator CleanUp()

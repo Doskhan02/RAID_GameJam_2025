@@ -15,6 +15,8 @@ public class Player : Character
     
     public Ingredient HandHeldIngredient => _handHeldIngredient;
     public Transform ObjectHeldTransform => objectHeldTransform;
+    
+    private GameManager _gameManager;
 
     public override void Initialize()
     {
@@ -24,6 +26,8 @@ public class Player : Character
         _inputActions.Enable();
         _handHeldIngredient = null;
         _isInitialized = true;
+        _gameManager = GameManager.Instance;
+        if(_handHeldIngredient != null) Destroy(_handHeldIngredient);
     }
 
     public void SetIngredientOwner(Ingredient ingredient)
@@ -40,11 +44,6 @@ public class Player : Character
         _handHeldIngredient = null;
         return result;
     }
-
-    private void Start()
-    {
-        Initialize();
-    }
     
     private Vector2 MovementVector()
     {
@@ -60,26 +59,40 @@ public class Player : Character
     public override void Update()
     {
         if (!_isInitialized) return;
-        
+        if (!_gameManager.IsGameActive) return;
+
         _moveDirection.x = MovementVector().x;
         _moveDirection.z = MovementVector().y;
-        
-        // Only move if there's significant input
+
         if (_moveDirection.magnitude > 0.1f)
         {
             _movementComponent.Move(_moveDirection);
             _movementComponent.Rotate(_moveDirection);
         }
-        if (characterData.Animator) characterData.Animator.SetBool("IsWalking", _moveDirection.magnitude > 0.1f);
+
+        if (characterData.Animator)
+            characterData.Animator.SetBool("IsWalking", _moveDirection.magnitude > 0.1f);
+
+        // Проверяем interactable каждый кадр для выделения
+        var currentInteractable = CheckForInteractables();
+
+        // Обновляем выделение
+        if (_closestInteractable != currentInteractable)
+        {
+            // Снимаем выделение со старого
+            _closestInteractable?.Highlight(false);
+
+            // Применяем к новому
+            currentInteractable?.Highlight(true);
+
+            _closestInteractable = currentInteractable;
+        }
+
+        // Обработка нажатия Interact
         if (Interact())
         {
-            var interactable = CheckForInteractables();
-            if (interactable != null)
-            {
-                interactable.Interact(this);
-            }
+            _closestInteractable?.Interact(this);
         }
-        
     }
     
     private IInteractable CheckForInteractables()

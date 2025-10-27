@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -48,6 +49,7 @@ public class BossCharacter : Character
                 direction.Normalize();
                 MovementComponent.Move(direction);
                 MovementComponent.Rotate(direction);
+                if (characterData.Animator) characterData.Animator.SetBool("isRunning", characterData.Controller.velocity.magnitude < 0.3f);
                 break;
 
             case AIState.MakingDamage:
@@ -58,16 +60,12 @@ public class BossCharacter : Character
                 {
                     var projectile = Instantiate(projectilePrefab, shootingPlace.position, Quaternion.identity);
                     projectile.Initialize(CharacterTarget.transform, ProjectileType.FireShot, characterConfig.damage);
+                    characterData.Animator?.SetTrigger("Attack");
                     timeBetweenDamageCounter = characterConfig.timeBetweenDamageCounter;
                 }
                 if (timeBetweenDamageCounter > 0)
                     timeBetweenDamageCounter -= Time.deltaTime;
                 break;
         }
-    }
-
-    private void Attack()
-    {
-        
     }
 }

@@ -15,9 +15,9 @@ MonoBehaviour:
   speed: 3
   rotateSmooth: 0.05
   maxHealth: 100
-  damage: 50
+  damage: 75
   shootingDistance: 4
-  timeBetweenDamageCounter: 1
+  timeBetweenDamageCounter: 1.2
   interactionDistance: 1.5
   interactionBoxWidth: 1
   interactionBoxHeight: 2

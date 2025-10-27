@@ -5,11 +5,24 @@ using UnityEngine;
 public class CuttingStation : MonoBehaviour, IInteractable
 {
     [SerializeField] private Transform ingredientTransform;
+    [SerializeField] private GameObject outlineObject;
     private bool _isCutting;
     private int _cuttingProgress;
     private int _targetCutAmount;
     private Ingredient _currentIngredient;
-    public event Action OnInteraction;
+
+    private void Start()
+    {
+        GameManager.Instance.OnGameEnd += OnGameEnd;
+    }
+
+    private void OnGameEnd()
+    {
+        outlineObject.SetActive(false);
+        _isCutting = false;
+        _cuttingProgress = 0;
+        if(_currentIngredient != null) Destroy(_currentIngredient);
+    }
     public void Interact(Character interactor)
     {
         if (interactor is Player player)
@@ -29,6 +42,12 @@ public class CuttingStation : MonoBehaviour, IInteractable
         }
     }
 
+    public void Highlight(bool shouldHighlight)
+    {
+        if (outlineObject != null)
+            outlineObject.SetActive(shouldHighlight);
+    }
+
     private void SetIngredient(Ingredient ingredient)
     {
         _isCutting = true;
@@ -39,9 +58,10 @@ public class CuttingStation : MonoBehaviour, IInteractable
         _currentIngredient = ingredient;
     }
 
-    private void Cut()
+    private void Cut(Player player)
     {
         _cuttingProgress++;
+        player.CharacterData.Animator.Play("Cut");
         if (_cuttingProgress >= _targetCutAmount)
         {
             var cutItem = Instantiate(_currentIngredient.Config.resultingIngredient, ingredientTransform);
@@ -58,7 +78,7 @@ public class CuttingStation : MonoBehaviour, IInteractable
         if (player.HandHeldIngredient != null || _currentIngredient == null) return;
         if (_cuttingProgress < _targetCutAmount)
         {
-            Cut();
+            Cut(player);
             return;
         }
         

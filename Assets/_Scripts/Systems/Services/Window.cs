@@ -19,16 +19,19 @@ public abstract class Window : MonoBehaviour
 
     public bool IsOpened { get; protected set; } = false;
 
-    protected Animator WindowAnimator
+    private Animator WindowAnimator
     {
         get
         {
-            if (WindowAnimator == null)
+            // Return the backing field, not the property itself
+            if (windowAnimator == null)
+            {
                 windowAnimator = GetComponent<Animator>();
-
+            }
             return windowAnimator;
         }
     }
+
     public virtual void Initialize() { }
 
     public void Show(bool isImmediately)

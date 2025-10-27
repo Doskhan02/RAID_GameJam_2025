@@ -10,10 +10,23 @@ public class GroundingStation : MonoBehaviour, IInteractable
     private float _currentGroundPerClick;
     
     [SerializeField] private Image progressBar;
+    [SerializeField] private GameObject outlineObject;
     
     private Ingredient _currentIngredient;
     
-    public event Action OnInteraction;
+    private void Start()
+    {
+        GameManager.Instance.OnGameEnd += OnGameEnd;
+    }
+
+    private void OnGameEnd()
+    {
+        _isGrounding = false;
+        progressBar.fillAmount = 0;
+        outlineObject.SetActive(false);
+        if(_currentIngredient != null) Destroy(_currentIngredient.gameObject);
+    }
+    
     public void Interact(Character interactor)
     {
         if (interactor is not Player player) return;
@@ -30,6 +43,12 @@ public class GroundingStation : MonoBehaviour, IInteractable
         {
             Ground(player);
         }
+    }
+
+    public void Highlight(bool shouldHighlight)
+    {
+        if (outlineObject != null)
+            outlineObject.SetActive(shouldHighlight);
     }
 
     private void SetIngredient(Ingredient ingredient)

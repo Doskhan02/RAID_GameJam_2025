@@ -7,6 +7,11 @@ public class Ingredient : MonoBehaviour
     
     public IngredientConfig Config => config;
     public IngredientType Type => type;
+
+    private void Start()
+    {
+        GameManager.Instance.OnGameEnd += () => Destroy(gameObject);
+    }
     
     public void Initialize(Player owner)
     {

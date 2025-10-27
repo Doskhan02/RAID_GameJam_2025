@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b14dedc0e784ad4395a5147f1f5399d, type: 3}
   m_Name: PlayerConfig
   m_EditorClassIdentifier: 
-  speed: 3
+  speed: 5
   rotateSmooth: 0.04
   maxHealth: 25
   damage: 1

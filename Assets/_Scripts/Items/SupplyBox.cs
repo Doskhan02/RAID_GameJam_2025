@@ -4,8 +4,12 @@ using UnityEngine;
 public class SupplyBox : MonoBehaviour, IInteractable
 {
     [SerializeField] private Ingredient ingredient;
+    [SerializeField] private GameObject outlineObject;
     
-    public event Action OnInteraction;
+    private void Start()
+    {
+        GameManager.Instance.OnGameEnd += () => outlineObject.SetActive(false);
+    }
     
     public void Interact(Character interactor)
     {
@@ -18,5 +22,11 @@ public class SupplyBox : MonoBehaviour, IInteractable
                 go.Initialize(player);
             }
         }
+    }
+
+    public void Highlight(bool shouldHighlight)
+    {
+        if (outlineObject != null)
+            outlineObject.SetActive(shouldHighlight);
     }
 }

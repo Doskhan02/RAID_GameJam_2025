@@ -16,3 +16,14 @@ MonoBehaviour:
   timeBetweenEnemySpawn: 1.5
   minSpawnOffset: 7
   maxSpawnOffset: 18
+  waveAmount: 3
+  waves:
+  - CurrentWaveEnemyAmount: 5
+    WaveEnemyIndex: 0
+    TimeBetweenWave: 5
+  - CurrentWaveEnemyAmount: 7
+    WaveEnemyIndex: 0
+    TimeBetweenWave: 7
+  - CurrentWaveEnemyAmount: 10
+    WaveEnemyIndex: 0
+    TimeBetweenWave: 10

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class TrashCan : MonoBehaviour, IInteractable
 {
-    public event Action OnInteraction;
+    [SerializeField] private GameObject outlineObject;
     public void Interact(Character interactor)
     {
         if (interactor is not Player player) return;
@@ -12,5 +12,10 @@ public class TrashCan : MonoBehaviour, IInteractable
         {
             Destroy(player.GetIngredient().gameObject);
         }
+    }
+    public void Highlight(bool shouldHighlight)
+    {
+        if (outlineObject != null)
+            outlineObject.SetActive(shouldHighlight);
     }
 }

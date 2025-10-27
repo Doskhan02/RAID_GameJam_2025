@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,6 +6,8 @@ using UnityEngine;
 public class ScoreSystem
 {
     private const string SAVE_NAME = "MaxScore";
+    
+    public event Action<float> OnScoreUpdate;
 
     public int Score {  get; private set; }
     public int MaxScore { get; private set; }
@@ -22,9 +25,11 @@ public class ScoreSystem
             PlayerPrefs.SetInt(SAVE_NAME, MaxScore);
             Debug.Log("Your score: " + MaxScore);
         }
+        OnScoreUpdate?.Invoke(Score);
     }
     public void AddScore(int earnedScore) 
     {
         Score += earnedScore;
+        OnScoreUpdate?.Invoke(Score);
     }
 }
