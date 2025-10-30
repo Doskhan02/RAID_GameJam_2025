@@ -58,14 +58,14 @@ public class BossCharacter : Character
                                  < characterConfig.shootingDistance;
                 if (atDistance && timeBetweenDamageCounter <= 0)
                 {
-                    var projectile = Instantiate(projectilePrefab, shootingPlace.position, Quaternion.identity);
-                    projectile.Initialize(CharacterTarget.transform, ProjectileType.FireShot, characterConfig.damage);
+                    CharacterTarget.LifeComponent.SetDamage(characterConfig.damage, characterConfig.baseDamageType);
                     characterData.Animator?.SetTrigger("Attack");
                     timeBetweenDamageCounter = characterConfig.timeBetweenDamageCounter;
                 }
                 if (timeBetweenDamageCounter > 0)
                     timeBetweenDamageCounter -= Time.deltaTime;
                 break;
+            
         }
     }
 }

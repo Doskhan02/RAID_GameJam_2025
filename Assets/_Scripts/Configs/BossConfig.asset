@@ -12,17 +12,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b14dedc0e784ad4395a5147f1f5399d, type: 3}
   m_Name: BossConfig
   m_EditorClassIdentifier: 
-  speed: 3
+  speed: 1
   rotateSmooth: 0.05
-  maxHealth: 100
-  damage: 75
-  shootingDistance: 4
-  timeBetweenDamageCounter: 1.2
+  maxHealth: 200
+  damage: 30
+  shootingDistance: 6
+  timeBetweenDamageCounter: 4
   interactionDistance: 1.5
   interactionBoxWidth: 1
   interactionBoxHeight: 2
   interactionBoxDepth: 1
-  physicalResistance: 0.15
+  physicalResistance: 0
   fireResistance: 0.15
   waterResistance: 0.15
   iceResistance: 0.15

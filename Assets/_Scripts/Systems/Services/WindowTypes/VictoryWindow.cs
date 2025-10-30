@@ -1,3 +1,4 @@
+using IDosGames;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,10 +7,14 @@ public class VictoryWindow : Window
 {
     [SerializeField] private TMP_Text finalScoreText;
     [SerializeField] private Button continueButton;
+    [SerializeField] private Catapult catapult;
+
+    private int _currentShotAmount;
+
     private void Start()
     {
-        if (finalScoreText != null && GameManager.Instance.ScoreSystem != null)
-            GameManager.Instance.ScoreSystem.OnScoreUpdate += OnScoreUpdate;
+        catapult.OnInteractSuccess += () => _currentShotAmount++;
+        ChangeTheScore(_currentShotAmount * 100);
     }
     
     public override void Initialize()
@@ -21,6 +26,7 @@ public class VictoryWindow : Window
     {
         base.OpenStart();
         continueButton.interactable = true;
+        ChangeTheScore(_currentShotAmount * 100);
     }
 
     protected override void CloseStart()
@@ -29,14 +35,16 @@ public class VictoryWindow : Window
         continueButton.interactable = false;
     }
 
-    private void OnScoreUpdate(float score)
+    private void ChangeTheScore(int score)
     {
         finalScoreText.text = "Your Score:\n" + score;
+        ClaimRewardSystem.ClaimCoinReward(score, 0);
     }
 
     private void ContinueHandler()
     {
         Hide(false);
         GameManager.Instance.WindowService.ShowWindow<MainMenuWindow>(true);
+        _currentShotAmount = 0;
     }
 }

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 public class Cauldron : MonoBehaviour, IInteractable
 {
     [SerializeField] private GameObject outlineObject;
-    [SerializeField] private float mixTime;
+    public float mixTime;
     [SerializeField] private Ingredient fallbackMix;
     [SerializeField] private Image progressBar;
     [SerializeField] private GameObject indicator;

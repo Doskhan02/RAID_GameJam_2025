@@ -5,7 +5,14 @@ public class Catapult : MonoBehaviour, IInteractable
 {
     private void Start()
     {
-        GameManager.Instance.OnGameEnd += () => outlineObject.SetActive(false);
+        GameManager.Instance.OnGameEnd += OnGameEnd;
+    }
+    
+    public event Action OnInteractSuccess;
+
+    private void OnGameEnd()
+    {
+        outlineObject.SetActive(false);
     }
 
     [SerializeField] private GameObject outlineObject;
@@ -20,6 +27,7 @@ public class Catapult : MonoBehaviour, IInteractable
                 if (ingredient.Type == IngredientType.Potion && !_isShooting)
                 {
                     ShootPotion(player.GetIngredient());
+                    OnInteractSuccess?.Invoke();
                 }
             }
         }

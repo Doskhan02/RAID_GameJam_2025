@@ -8,7 +8,6 @@ public class Ingredient : MonoBehaviour
     public IngredientConfig Config => config;
     public IngredientType Type => type;
     
-    
     public void Initialize(Player owner)
     {
         transform.SetParent(owner.ObjectHeldTransform);

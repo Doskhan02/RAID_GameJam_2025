@@ -15,14 +15,14 @@ MonoBehaviour:
   speed: 2
   rotateSmooth: 0.05
   maxHealth: 50
-  damage: 4
-  shootingDistance: 3
+  damage: 5
+  shootingDistance: 3.5
   timeBetweenDamageCounter: 1.5
   interactionDistance: 1.5
   interactionBoxWidth: 1
   interactionBoxHeight: 2
   interactionBoxDepth: 1
-  physicalResistance: 0.3
+  physicalResistance: 0
   fireResistance: 0.15
   waterResistance: 0.3
   iceResistance: 0.3
