@@ -5,7 +5,6 @@ using UnityEngine.Serialization;
 public class Player : Character
 {
     [SerializeField] private Transform objectHeldTransform;
-    private bool _isInitialized;
     
     private IMovementComponent _movementComponent;
     private Vector3 _moveDirection;
@@ -21,11 +20,9 @@ public class Player : Character
     public override void Initialize()
     {
         base.Initialize();
-        _movementComponent = new PlayerMovementComponent(characterConfig, characterData);
         _inputActions = new InputSystem_Actions();
         _inputActions.Enable();
         _handHeldIngredient = null;
-        _isInitialized = true;
         _gameManager = GameManager.Instance;
         if(_handHeldIngredient != null) Destroy(_handHeldIngredient);
     }

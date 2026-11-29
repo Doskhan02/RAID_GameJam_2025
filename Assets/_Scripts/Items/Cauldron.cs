@@ -103,7 +103,7 @@ public class Cauldron : MonoBehaviour, IInteractable
     {
         for (int i = 0; i < source.Config.mixableIngredients.Length; i++)
         {
-            if (source.Config.mixableIngredients[i] == target.Config.name)
+            if (source.Config.mixableIngredients[i] == target.Config.ingredientName)
             {
                 return source.Config.resultingIngredients[i];
             }

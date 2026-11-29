@@ -14,7 +14,7 @@ public class CharacterSpawner : MonoBehaviour
     [SerializeField] private Transform enemySpawnPointMax;
     
     public event Action<Character> OnBossDeath;
-    public event Action<Character> OnPlayerDeath;
+    //public event Action<Character> OnPlayerDeath; //In current version player himself cannot die
     public event Action<Character> OnEnemyDeath;
 
     public void SpawnCharacter(CharacterType characterType)

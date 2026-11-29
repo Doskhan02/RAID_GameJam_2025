@@ -3,7 +3,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "IngredientConfig", menuName = "Scriptable Objects/IngredientConfig")]
 public class IngredientConfig : ScriptableObject
 {
-    public IngredientName name;
+    public IngredientName ingredientName;
     [Header("Chopable")]
     public int chopAmount;
     public Ingredient resultingIngredient;
