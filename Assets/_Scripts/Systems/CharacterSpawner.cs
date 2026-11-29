@@ -73,9 +73,9 @@ public class CharacterSpawner : MonoBehaviour
     private void CharacterDeathHandler(Character deathCharacter)
     {
         deathCharacter.gameObject.SetActive(false);
-        characterFactory.ReturnCharacter(deathCharacter);
-        Debug.Log($"Returned: {deathCharacter.name}");
         deathCharacter.LifeComponent.OnCharacterDeath -= CharacterDeathHandler;
+        characterFactory.ReturnCharacter(deathCharacter);
+        
         switch (deathCharacter.CharacterType)
         {
             case CharacterType.AllyCharacter:
@@ -86,6 +86,8 @@ public class CharacterSpawner : MonoBehaviour
                 OnEnemyDeath?.Invoke(deathCharacter);
                 break;
         }
+        
+        Debug.Log($"Returned: {deathCharacter.name}");
     }
 
     public IEnumerator CleanUp()

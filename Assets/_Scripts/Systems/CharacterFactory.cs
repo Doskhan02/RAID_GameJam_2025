@@ -73,6 +73,7 @@ public class CharacterFactory : MonoBehaviour
             if (character is EnemyCharacter { PrefabIndex: >= 0 } enemy)
             {
                 index = enemy.PrefabIndex;
+                character.DeInitialize();
             }
             else
             {

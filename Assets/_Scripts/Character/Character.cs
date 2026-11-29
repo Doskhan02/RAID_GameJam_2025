@@ -18,13 +18,24 @@ public abstract class Character : MonoBehaviour
     public CharacterConfig CharacterConfig => characterConfig;
     protected IMovementComponent MovementComponent;
     public ILifeComponent LifeComponent;
+    
+    protected bool _isInitialized = false;
 
     public virtual void Initialize()
     {
         MovementComponent = new PlayerMovementComponent(characterConfig, characterData);
         LifeComponent = new LifeComponent(CharacterConfig.maxHealth, this);
+        _isInitialized = true;
     }
+
     public abstract void Update();
+
+    public virtual void DeInitialize()
+    {
+        _isInitialized = false;
+        MovementComponent = null;
+        LifeComponent = null;
+    }
 }
 
 public enum CharacterType

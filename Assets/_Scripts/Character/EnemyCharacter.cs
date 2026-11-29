@@ -19,8 +19,15 @@ public class EnemyCharacter : Character
 
     public override void Update()
     {
-        currentState = Vector3.Distance(CharacterTarget.transform.position, characterData.transform.position) <=
-                       characterConfig.shootingDistance ? AIState.MakingDamage : AIState.MoveToTarget;
+        if (!_isInitialized) return;
+
+        if (CharacterTarget != null && characterData != null)
+        {
+            currentState = Vector3.Distance(CharacterTarget.transform.position, characterData.transform.position) <=
+                           characterConfig.shootingDistance ? AIState.MakingDamage : AIState.MoveToTarget;
+        }
+        else currentState = AIState.None;
+        
         switch (currentState)
         {
             case AIState.None:

@@ -57,7 +57,7 @@ public class GameManager : Singleton<GameManager>
         spawner.SpawnCharacter(CharacterType.Player);
         cameraService.StartCutscene();
         yield return new WaitForSeconds(5.7f);
-        spawner.SpawnCharacter(CharacterType.AllyCharacter); // босс?
+        spawner.SpawnCharacter(CharacterType.AllyCharacter); // босс
         
         windowService.ShowWindow<GameplayWindow>(true);
         scoreSystem.StartGame();
@@ -87,7 +87,7 @@ public class GameManager : Singleton<GameManager>
             {
                 if (!isGameActive) yield break;
                 
-                yield return new WaitForEndOfFrame();
+                yield return null;
                 spawner.SpawnEnemyCharacter(wave.WaveEnemyIndex);
             }
 
@@ -96,6 +96,8 @@ public class GameManager : Singleton<GameManager>
             {
                 yield return new WaitForSeconds(wave.TimeBetweenWave);
             }
+
+            yield return null;
         }
 
         // Все волны завершены — начинаем таймер до победы
