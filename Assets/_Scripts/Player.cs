@@ -6,7 +6,6 @@ public class Player : Character
 {
     [SerializeField] private Transform objectHeldTransform;
     
-    private IMovementComponent _movementComponent;
     private Vector3 _moveDirection;
     private InputSystem_Actions _inputActions;
     private Ingredient _handHeldIngredient;
@@ -63,8 +62,8 @@ public class Player : Character
 
         if (_moveDirection.magnitude > 0.1f)
         {
-            _movementComponent.Move(_moveDirection);
-            _movementComponent.Rotate(_moveDirection);
+            MovementComponent.Move(_moveDirection);
+            MovementComponent.Rotate(_moveDirection);
         }
 
         if (characterData.Animator)

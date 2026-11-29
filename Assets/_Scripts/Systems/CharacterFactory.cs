@@ -20,7 +20,7 @@ public class CharacterFactory : MonoBehaviour
     public List<Character> ActiveCharacters => activeCharacters;
 
     // Обычный метод для не-вражеских типов
-    public Character GetCharacter(CharacterType type)
+    public Character GetCharacter(CharacterType type, Vector3 position, Quaternion rotation)
     {
         if (type == CharacterType.EnemyCharacter)
         {
@@ -28,11 +28,11 @@ public class CharacterFactory : MonoBehaviour
             return null;
         }
 
-        return GetCharacterInternal(type, -1);
+        return GetCharacterInternal(type, -1, position, rotation);
     }
 
     // Специальный метод для врагов по индексу
-    public Character GetEnemyCharacter(int index)
+    public Character GetEnemyCharacter(int index, Vector3 position, Quaternion rotation)
     {
         if (index < 0 || index >= enemyCharacterPrefabs.Length)
         {
@@ -40,10 +40,10 @@ public class CharacterFactory : MonoBehaviour
             return null;
         }
 
-        return GetCharacterInternal(CharacterType.EnemyCharacter, index);
+        return GetCharacterInternal(CharacterType.EnemyCharacter, index, position, rotation);
     }
 
-    private Character GetCharacterInternal(CharacterType type, int index)
+    private Character GetCharacterInternal(CharacterType type, int index, Vector3 position, Quaternion rotation)
     {
         var key = (type, index);
         Character character = null;
@@ -51,11 +51,13 @@ public class CharacterFactory : MonoBehaviour
         if (disabledCharacters.TryGetValue(key, out var pool) && pool.Count > 0)
         {
             character = pool.Dequeue();
+            character.transform.position = position;
+            character.transform.rotation = rotation;
         }
 
         if (character == null)
         {
-            character = InstantiateCharacter(type, index);
+            character = InstantiateCharacter(type, index, position, rotation);
             if (character == null) return null;
         }
 
@@ -136,19 +138,19 @@ public class CharacterFactory : MonoBehaviour
         activeCharacters.Remove(character);
     }
 
-    private Character InstantiateCharacter(CharacterType type, int index)
+    private Character InstantiateCharacter(CharacterType type, int index, Vector3 position, Quaternion rotation)
     {
         Character character = null;
 
         switch (type)
         {
             case CharacterType.Player:
-                character = Instantiate(playerCharacterPrefab, transform);
+                character = Instantiate(playerCharacterPrefab,  position, rotation);
                 Player = character;
                 break;
 
             case CharacterType.EnemyCharacter:
-                character = Instantiate(enemyCharacterPrefabs[index], transform);
+                character = Instantiate(enemyCharacterPrefabs[index], position, rotation);
                 // Сохраняем индекс в самом объекте для последующего возврата
                 if (character is EnemyCharacter enemy)
                 {
@@ -161,7 +163,7 @@ public class CharacterFactory : MonoBehaviour
                 break;
 
             case CharacterType.AllyCharacter:
-                character = Instantiate(allyCharacterPrefab, transform);
+                character = Instantiate(allyCharacterPrefab, position, rotation);
                 Boss = character;
                 break;
 
@@ -169,7 +171,9 @@ public class CharacterFactory : MonoBehaviour
                 Debug.LogError("Unknown character type: " + type);
                 break;
         }
-
+        
+        character?.transform.SetParent(transform);
+        
         return character;
     }
 

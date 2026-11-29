@@ -19,34 +19,22 @@ public class CharacterSpawner : MonoBehaviour
 
     public void SpawnCharacter(CharacterType characterType)
     {
-        Character character = characterFactory.GetCharacter(characterType);
+        Character character = null;
         
         switch (characterType)
         {
             case CharacterType.Player:
-                character.transform.position = playerSpawnPoint.position;
-                character.transform.rotation = playerSpawnPoint.rotation;
+                character = characterFactory.GetCharacter(characterType, playerSpawnPoint.position, playerSpawnPoint.rotation);
                 break;
             case CharacterType.AllyCharacter:
-                character.transform.position = bossSpawnPoint.position;
-                character.transform.rotation = bossSpawnPoint.rotation;
+                character = characterFactory.GetCharacter(characterType, bossSpawnPoint.position, bossSpawnPoint.rotation);
                 break;
             case CharacterType.EnemyCharacter:
-                // Проверяем, что оба Transform заданы, чтобы избежать ошибок
-                if (enemySpawnPointMin != null && enemySpawnPointMax != null)
-                {
-                    // Генерируем случайную позицию внутри квадрата/прямоугольника
-                    float randomX = Random.Range(enemySpawnPointMin.position.x, enemySpawnPointMax.position.x);
-                    float randomZ = Random.Range(enemySpawnPointMin.position.z, enemySpawnPointMax.position.z);
-                    // Если вам нужно учитывать и ось Y, добавьте её так же
-                    float randomY = enemySpawnPointMin.position.y;
-
-                    character.transform.position = new Vector3(randomX, randomY, randomZ);
-                }
+                Debug.LogWarning($"Character type {characterType} is Enemy use special spawn method.");
                 break;
-            
         }
-
+        
+        if (character == null) return;
         character.gameObject.SetActive(true);
         character.Initialize();
         character.LifeComponent.OnCharacterDeath += CharacterDeathHandler;
@@ -54,7 +42,7 @@ public class CharacterSpawner : MonoBehaviour
 
     public void SpawnEnemyCharacter(int index)
     {
-        Character character = characterFactory.GetEnemyCharacter(index);
+        Character character = null;
         if (enemySpawnPointMin != null && enemySpawnPointMax != null)
         {
             // Генерируем случайную позицию внутри квадрата/прямоугольника
@@ -63,7 +51,13 @@ public class CharacterSpawner : MonoBehaviour
             // Если вам нужно учитывать и ось Y, добавьте её так же
             float randomY = enemySpawnPointMin.position.y;
 
-            character.transform.position = new Vector3(randomX, randomY, randomZ);
+            character = characterFactory.GetEnemyCharacter(index, new Vector3(randomX, randomY, randomZ), Quaternion.identity);
+            
+            Debug.Log($"Enemy character spawned at {character.transform.position}");
+        }
+        else
+        {
+            character = characterFactory.GetEnemyCharacter(index, Vector3.zero, Quaternion.identity);
         }
         character.gameObject.SetActive(true);
         character.Initialize();
