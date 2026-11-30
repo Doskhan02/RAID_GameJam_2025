@@ -12,9 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3f2d272b64c764340b2cff129c4eec67, type: 3}
   m_Name: IngredientPotionAConfig
   m_EditorClassIdentifier: 
-  name: 1
+  ingredientName: 1
   chopAmount: 0
   resultingIngredient: {fileID: 4863648140914041290, guid: 56738ff0f45eb2e4f9a441e9da25ae97, type: 3}
   mixableIngredients: 02000000
   resultingIngredients:
   - {fileID: 8786950435555316345, guid: 89e089c4ec4a1f74199dd261c865236c, type: 3}
+  defaultGroundPerClick: 0
+  isInstant: 0
+  potionType: 0
+  amount: 0
+  duration: 0
