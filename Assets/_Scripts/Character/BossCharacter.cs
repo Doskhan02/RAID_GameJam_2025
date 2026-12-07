@@ -46,10 +46,19 @@ public class BossCharacter : Character
 
             case AIState.MoveToTarget:
                 Vector3 direction = CharacterTarget.transform.position - transform.position;
+                
+                var cachedPosition = transform.position;
+                
                 direction.Normalize();
                 MovementComponent.Move(direction);
                 MovementComponent.Rotate(direction);
-                if (characterData.Animator) characterData.Animator.SetBool("isRunning", characterData.Controller.velocity.magnitude < 0.3f);
+                
+                if(!characterData.Controller.isGrounded) MovementComponent.Gravity();
+                
+                var speed = (cachedPosition - transform.position).magnitude / Time.deltaTime;
+                
+                if (characterData.Animator) 
+                    characterData.Animator.SetFloat("Speed", speed);
                 break;
 
             case AIState.MakingDamage:

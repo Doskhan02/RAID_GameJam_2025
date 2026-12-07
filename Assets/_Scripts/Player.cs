@@ -56,6 +56,8 @@ public class Player : Character
     {
         if (!_isInitialized) return;
         if (!_gameManager.IsGameActive) return;
+        
+        var cachedPosition = transform.position;
 
         _moveDirection.x = MovementVector().x;
         _moveDirection.z = MovementVector().y;
@@ -66,8 +68,15 @@ public class Player : Character
             MovementComponent.Rotate(_moveDirection);
         }
 
-        if (characterData.Animator)
-            characterData.Animator.SetBool("IsWalking", _moveDirection.magnitude > 0.1f);
+        if (characterData.Controller != null)
+        {
+            if (!characterData.Controller.isGrounded) MovementComponent.Gravity();
+            
+            var speed = (cachedPosition - transform.position).magnitude / Time.deltaTime;
+            
+            if (characterData.Animator)
+                characterData.Animator.SetFloat("Speed", speed);
+        }
 
         // Проверяем interactable каждый кадр для выделения
         var currentInteractable = CheckForInteractables();

@@ -35,10 +35,18 @@ public class EnemyCharacter : Character
 
             case AIState.MoveToTarget:
                 Vector3 direction = CharacterTarget.transform.position - transform.position;
-                if (characterData.Animator) characterData.Animator.SetBool("isRunning", characterData.Controller.velocity.magnitude < 0.3f);
+                var cachedPosition = transform.position;
+                
                 direction.Normalize();
                 MovementComponent.Move(direction);
                 MovementComponent.Rotate(direction);
+                
+                if(!characterData.Controller.isGrounded) MovementComponent.Gravity();
+                
+                var speed = (cachedPosition - transform.position).magnitude / Time.deltaTime;
+                
+                if (characterData.Animator) 
+                    characterData.Animator.SetFloat("Speed", speed);
                 break;
 
             case AIState.MakingDamage:

@@ -23,7 +23,6 @@ public class PlayerMovementComponent : IMovementComponent
         Vector3 move = Quaternion.Euler(0, targetAngle, 0) * Vector3.forward;
         
         _controller.Move(move * (_currentSpeed * Time.deltaTime));
-        _controller.Move(_transform.up * (-9.8f * Time.deltaTime));
     }
 
     public void Rotate(Vector3 rotationDirection)
@@ -34,5 +33,10 @@ public class PlayerMovementComponent : IMovementComponent
 
         Quaternion rotate = Quaternion.Euler(0, angle, 0);
         _transform.rotation = rotate;
+    }
+
+    public void Gravity()
+    {
+        _controller.Move(_transform.up * -9.8f * Time.deltaTime);
     }
 }
