@@ -1,15 +1,22 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Catapult : MonoBehaviour, IInteractable
 {
+    [SerializeField] private CatapultAnimation shootingAnimation;
+    [SerializeField] private GameObject outlineObject;
+    [SerializeField] private bool animationBlocks = false;
+    
+    private bool _isShooting;
+    private bool _animationActive;
+    private Ingredient _cachedIngredient;
+    
     private void Start()
     {
         GameManager.Instance.OnGameEnd += () => outlineObject.SetActive(false);
     }
-
-    [SerializeField] private GameObject outlineObject;
-    private bool _isShooting;
+    
     public void Interact(Character interactor)
     {
         if (interactor is Player player)
@@ -33,10 +40,59 @@ public class Catapult : MonoBehaviour, IInteractable
 
     private void ShootPotion(Ingredient ingredient)
     {
-        ILifeComponent lifeComponent = GameManager.Instance?.CharacterFactory?.Boss?.LifeComponent;
+        if (animationBlocks)
+        {
+            if (_animationActive) return;
+            
+            if (shootingAnimation != null)
+            {
+                _cachedIngredient = ingredient;
+                shootingAnimation.OnPotionDelivered += ApplyPotionEffectOnAnimationEnd;
+                shootingAnimation.SetPotion(ingredient.gameObject);
+                shootingAnimation.StartAnimation(GameManager.Instance.Spawner.GetBossCharacter().transform.position);
+                _animationActive = true;
+            }
+        }
+        else
+        {
+            ApplyPotionEffect(ingredient);
+            shootingAnimation.EndAnimation();
+            shootingAnimation.SetPotion(ingredient.gameObject);
+            shootingAnimation.StartAnimation(GameManager.Instance.Spawner.GetBossCharacter().transform.position);
+        }
+    }
+
+    private void ApplyPotionEffectOnAnimationEnd()
+    {
+        if (_cachedIngredient != null)
+        {
+            ApplyPotionEffect(_cachedIngredient);
+        }
+        if (shootingAnimation != null)
+        {
+            shootingAnimation.OnPotionDelivered -= ApplyPotionEffectOnAnimationEnd;
+        }
+    }
+
+    private ILifeComponent GetBossLifeComponent()
+    {
+        if (GameManager.Instance == null) return null;
+        if (GameManager.Instance.Spawner == null) return null;
+        Character boss = GameManager.Instance.Spawner.GetBossCharacter();
+        
+        if (boss == null) return null;
+
+        return boss.LifeComponent;
+    }
+    
+    
+    
+    private void ApplyPotionEffect(Ingredient ingredient)
+    {
+        ILifeComponent lifeComponent = GetBossLifeComponent();
 
         if (lifeComponent == null) return; // Ранний выход
-
+        
         switch (ingredient.Config.potionType)
         {
             case PotionType.Heal:
@@ -55,7 +111,12 @@ public class Catapult : MonoBehaviour, IInteractable
                 ApplyResistanceIncrease(lifeComponent, ingredient.Config, DamageType.Ice);
                 break;
         }
+        
         Destroy(ingredient.gameObject);
+        
+        _animationActive = false;
+        
+        Debug.Log("[Catapult] Applying potion effect");
     }
 
     private void ApplyHeal(ILifeComponent lifeComponent, IngredientConfig config)
