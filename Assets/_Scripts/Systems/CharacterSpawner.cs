@@ -15,7 +15,44 @@ public class CharacterSpawner : MonoBehaviour
     
     public event Action<Character> OnBossDeath;
     //public event Action<Character> OnPlayerDeath; //In current version player himself cannot die
-    public event Action<Character> OnEnemyDeath;
+    public event Action<Character, bool> OnEnemyDeath;
+
+    public List<Character> GetAllActiveCharacters()
+    {
+        if(characterFactory == null) return null;
+        List<Character> characters = new List<Character>();
+        
+        characters = characterFactory.ActiveCharacters;
+        return characters;
+    }
+
+    public List<Character> GetActiveCharactersByType(CharacterType type)
+    {
+        if(characterFactory == null) return null;
+        List<Character> characters = new List<Character>();
+
+        foreach (Character character in characterFactory.ActiveCharacters)
+        {
+            if (character.CharacterType == type)
+            {
+                characters.Add(character);
+            }
+        }
+        
+        return characters;
+    }
+
+    public Character GetPlayerCharacter()
+    {
+        if (characterFactory == null) return null;
+        return characterFactory.Player;
+    }
+
+    public Character GetBossCharacter()
+    {
+        if (characterFactory == null) return null;
+        return characterFactory.Boss;
+    }
 
     public void SpawnCharacter(CharacterType characterType)
     {
@@ -77,11 +114,26 @@ public class CharacterSpawner : MonoBehaviour
                 break;
 
             case CharacterType.EnemyCharacter:
-                OnEnemyDeath?.Invoke(deathCharacter);
+                EnemyDeathHandler(deathCharacter);
                 break;
         }
         
         Debug.Log($"Returned: {deathCharacter.name}");
+    }
+
+    private void EnemyDeathHandler(Character deathCharacter)
+    {
+        bool anyEnemyAlive = false;
+        foreach (var character in characterFactory.ActiveCharacters)
+        {
+            if (character.CharacterType == CharacterType.EnemyCharacter)
+            {
+                anyEnemyAlive = true;
+                break;
+            }
+        }
+        
+        OnEnemyDeath?.Invoke(deathCharacter, anyEnemyAlive);
     }
 
     public IEnumerator CleanUp()

@@ -88,7 +88,7 @@ public class CameraService : MonoBehaviour
         // --- Логика слежения за персонажем (работает только если игра активна и cutscene не запущена) ---
         if (target == null)
         {
-            target = GameManager.Instance.CharacterFactory.Player.transform; // Пытаемся получить игрока из фабрики
+            target = GameManager.Instance.Spawner.GetPlayerCharacter().transform; // Пытаемся получить игрока из фабрики
         }
         if (target == null || _camera == null) return; // Проверка снова, на случай, если игрок не был найден
 

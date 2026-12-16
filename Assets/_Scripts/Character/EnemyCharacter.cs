@@ -14,7 +14,7 @@ public class EnemyCharacter : Character
         set => prefabIndex = value;
     }
 
-    public override Character CharacterTarget => GameManager.Instance.CharacterFactory.Boss;
+    public override Character CharacterTarget => GameManager.Instance.Spawner.GetBossCharacter();
 
 
     public override void Update()

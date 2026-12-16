@@ -9,6 +9,8 @@ public class BossCharacter : Character
     [SerializeField] private Transform shootingPlace;
     [SerializeField] private Projectile projectilePrefab;
     
+    [SerializeField] LayerMask targetLayerMask;
+    
     private Character selfCharacter;
 
     private float timeBetweenDamageCounter = 0;
@@ -19,11 +21,9 @@ public class BossCharacter : Character
         { 
             Character target = null;
             float minDistance = float.MaxValue;
-            List<Character> list = GameManager.Instance.CharacterFactory.ActiveCharacters;
+            List<Character> list = GameManager.Instance.Spawner.GetActiveCharactersByType(CharacterType.EnemyCharacter);
             for (int i = 0; i < list.Count; i++) 
             {
-                if (list[i].CharacterType != CharacterType.EnemyCharacter)
-                    continue;
                 float distanceBetween = Vector3.Distance(list[i].transform.position, transform.position);
                 if (distanceBetween < minDistance)
                 {

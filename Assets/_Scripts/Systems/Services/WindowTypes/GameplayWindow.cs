@@ -16,16 +16,16 @@ public class GameplayWindow : Window
     {
         base.OpenStart();
         healthBar.fillAmount = 1;
-        if(GameManager.Instance.CharacterFactory.Boss != null)
-            GameManager.Instance.CharacterFactory.Boss.LifeComponent.OnHealthChanged += OnCharacterHealthChanged;
+        if(GameManager.Instance.Spawner.GetBossCharacter() != null)
+            GameManager.Instance.Spawner.GetBossCharacter().LifeComponent.OnHealthChanged += OnCharacterHealthChanged;
         pauseButton.interactable = true;
     }
 
     protected override void CloseStart()
     {
         base.CloseStart();
-        if(GameManager.Instance.CharacterFactory.Boss != null)
-            GameManager.Instance.CharacterFactory.Boss.LifeComponent.OnHealthChanged -= OnCharacterHealthChanged;
+        if(GameManager.Instance.Spawner.GetBossCharacter() != null)
+            GameManager.Instance.Spawner.GetBossCharacter().LifeComponent.OnHealthChanged -= OnCharacterHealthChanged;
         pauseButton.interactable = false;
     }
 

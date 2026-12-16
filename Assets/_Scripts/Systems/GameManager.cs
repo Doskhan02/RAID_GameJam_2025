@@ -1,12 +1,10 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GameManager : Singleton<GameManager>
 {
     [SerializeField] private GameData gameData;
-    [SerializeField] private CharacterFactory characterFactory;
     [SerializeField] private CharacterSpawner spawner;
     [SerializeField] private WindowService windowService;
     [SerializeField] private CameraService cameraService;
@@ -21,9 +19,9 @@ public class GameManager : Singleton<GameManager>
     private bool isGameActive;
     private bool _lastWave;
     public bool IsGameActive => isGameActive;
-
-    public CharacterFactory CharacterFactory => characterFactory;
     public WindowService WindowService => windowService;
+    
+    public CharacterSpawner Spawner => spawner;
 
     private Coroutine waveCoroutine;
     
@@ -108,22 +106,10 @@ public class GameManager : Singleton<GameManager>
         }
     }
 
-    private void OnEnemyDeath(Character enemy)
+    private void OnEnemyDeath(Character enemy, bool anyEnemyAlive)
     {
         scoreSystem.AddScore(enemy.CharacterConfig.score);
-        
-        // Проверяем, остались ли ещё враги
-        bool anyEnemyAlive = false;
-        foreach (var character in characterFactory.ActiveCharacters)
-        {
-            if (character.CharacterType == CharacterType.EnemyCharacter)
-            {
-                anyEnemyAlive = true;
-                break;
-            }
-        }
 
-        Debug.Log($"[OnEnemyDeath]AnyEnemy:{anyEnemyAlive}, isGameActive:{isGameActive}, lastWave:{_lastWave}");
         if (!anyEnemyAlive && isGameActive && _lastWave)
         {
             // Все враги убиты → победа
